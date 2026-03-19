@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Unit 5 Kids">
+    <title>Unit 5: One World</title>
+    <style>
+        /* --- CẤU HÌNH GIAO DIỆN (THEME - Dựa trên v12) --- */
+        :root {
+            --primary: #4ade80; /* Xanh lá tươi */
+            --primary-dark: #16a34a;
+            --secondary: #fbbf24; /* Vàng */
+            --bg: #f0fdf4; /* Nền xanh nhạt */
+            --white: #ffffff;
+            --text: #374151;
+            --font-main: "Comic Sans MS", "Chalkboard SE", sans-serif; /* Font vui nhộn */
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            height: 100vh;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, #86efac 0%, #3b82f6 100%);
+            color: white;
+            padding: 15px;
+            padding-top: max(15px, env(safe-area-inset-top));
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+        header h1 { margin: 0; font-size: 1.4rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        header p { margin: 5px 0 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+        /* --- CONTENT AREA --- */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 120px; /* Chừa chỗ cho menu dưới */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .section { display: none; animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .section.active { display: block; }
+        @keyframes popUp { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- UI COMPONENTS --- */
+        .card {
+            background: var(--white);
+            border-radius: 25px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 2px solid #eef2ff;
+        }
+
+        /* --- AUDIO BUTTONS --- */
+        .speak-btn {
+            background: #e0f2fe; color: #0284c7; border: 2px solid #bae6fd;
+            width: 40px; height: 40px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; cursor: pointer; margin-right: 10px; flex-shrink: 0;
+            box-shadow: 0 3px 0 #7dd3fc;
+        }
+        .speak-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .speak-btn-sm {
+            background: #fff; border: 1px solid #bae6fd; color: #0284c7;
+            width: 30px; height: 30px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; cursor: pointer; margin-right: 8px; margin-top: 2px;
+            flex-shrink: 0; box-shadow: 0 2px 0 #e0f2fe; vertical-align: middle;
+        }
+        .speak-btn-sm:active { transform: translateY(2px); box-shadow: none; background: #e0f2fe; }
+
+        /* --- PREPARE & STRATEGY BOXES --- */
+        .strategy-box {
+            background: #fffbeb; border: 2px dashed #f59e0b;
+            border-radius: 15px; padding: 15px; margin-bottom: 20px;
+        }
+        .strategy-title { color: #b45309; font-weight: bold; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+        .strategy-desc { font-size: 0.95rem; color: #78350f; line-height: 1.4; }
+
+        /* --- WORDS TO KNOW LIST (UPDATED STYLE) --- */
+        .words-to-know-item {
+            background: #f8fafc; border-left: 4px solid #3b82f6;
+            padding: 10px; margin-bottom: 10px; border-radius: 8px;
+            display: flex; align-items: flex-start;
+        }
+        .wtk-sentence { font-style: italic; color: #475569; font-size: 0.95rem; line-height: 1.5; flex: 1; }
+        .wtk-word { color: #2563eb; font-weight: bold; text-decoration: underline; background: #dbeafe; padding: 0 4px; border-radius: 4px; }
+
+        /* --- PHONICS --- */
+        .phonics-card {
+            text-align: center; background: #eef2ff; border: 2px solid #a5b4fc;
+            padding: 15px; border-radius: 15px; margin-bottom: 15px;
+        }
+        .phonics-sound { font-size: 1.5rem; color: #4f46e5; font-weight: bold; margin-bottom: 10px; display: block; border-bottom: 1px dashed #c7d2fe; padding-bottom: 5px;}
+        .phonics-list { text-align: left; }
+        .phonics-item { margin-bottom: 8px; font-size: 1.1rem; color: #3730a3; display: flex; align-items: center; justify-content: space-between; }
+        .phonics-ipa { font-family: monospace; color: #6b7280; font-size: 0.9rem; background: #fff; padding: 2px 6px; border-radius: 4px; }
+
+        /* --- READING TEXT --- */
+        .para-en { font-size: 1.1rem; line-height: 1.5; color: #111; margin-bottom: 10px; }
+        .para-vn { color: #666; font-style: italic; font-size: 0.9rem; border-left: 3px solid #86efac; padding-left: 10px; margin-bottom: 15px; display: none; } /* Ẩn tiếng Việt mặc định cho gọn */
+
+        /* --- THINK IT OVER --- */
+        .think-question {
+            background: #ecfccb; padding: 15px; border-radius: 15px;
+            margin-bottom: 15px; border-left: 5px solid #84cc16;
+        }
+        .think-q-text { font-weight: bold; color: #3f6212; margin-bottom: 5px; }
+        .think-answer-area { 
+            width: 100%; height: 50px; border: 1px dashed #a3e635; 
+            border-radius: 10px; background: white; padding: 10px; font-family: inherit;
+        }
+
+        /* --- GRAMMAR --- */
+        .grammar-box {
+            background: #f0f9ff; border: 2px solid #bae6fd;
+            padding: 15px; border-radius: 15px; margin-bottom: 20px;
+        }
+        .grammar-rule { color: #0369a1; font-weight: bold; margin-bottom: 10px; font-size: 1.1rem; }
+        .practice-item { margin-bottom: 12px; }
+        .practice-input { width: 100%; padding: 8px; border: 2px solid #e5e7eb; border-radius: 10px; font-family: inherit; }
+
+        /* --- FLASHCARDS --- */
+        .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .flip-card { height: 200px; perspective: 1000px; cursor: pointer; position: relative; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+            border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .flip-front { background: white; border: 3px solid #bbf7d0; z-index: 2; transform: rotateY(0deg); }
+        .flip-back { background: #dcfce7; transform: rotateY(180deg); border: 3px solid #16a34a; z-index: 1; }
+        .word-img { font-size: 3.5rem; margin-bottom: 5px; display: block; }
+        .word-text { font-size: 1.3rem; color: #166534; font-weight: 800; margin: 0; }
+        .ipa-badge { background: #f3f4f6; color: #555; padding: 2px 6px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; margin-top: 5px; }
+        .card-speak-btn {
+            background: #fff; color: #0284c7; border: 2px solid #bae6fd; width: 35px; height: 35px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;
+            margin-top: 10px; cursor: pointer; z-index: 10; position: relative;
+        }
+        .card-speak-btn:active { background: #e0f2fe; transform: scale(0.95); }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; bottom: 0; width: 100%;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(5px);
+            border-top: 1px solid #e5e7eb; display: flex; 
+            padding-bottom: max(15px, env(safe-area-inset-bottom)); padding-top: 10px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 25px; border-top-right-radius: 25px;
+            z-index: 20;
+        }
+        .nav-item {
+            flex: 1; text-align: center; font-size: 0.65rem; color: #9ca3af; transition: all 0.2s;
+        }
+        .nav-item.active { color: #22c55e; transform: translateY(-5px); font-weight: bold; }
+        .nav-icon { display: block; font-size: 1.4rem; margin-bottom: 3px; }
+
+        /* --- SUB TABS --- */
+        .sub-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 15px; padding-bottom: 5px; scrollbar-width: none; }
+        .sub-tab-btn {
+            background: #e5e7eb; border: none; padding: 8px 12px; border-radius: 20px;
+            white-space: nowrap; font-size: 0.85rem; color: #4b5563; font-weight: 600;
+        }
+        .sub-tab-btn.active { background: var(--primary); color: white; }
+        .sub-content { display: none; }
+        .sub-content.active { display: block; }
+
+        /* Warning */
+        #sound-check { 
+            background: #fef9c3; border: 1px solid #facc15; color: #854d0e;
+            padding: 8px; border-radius: 8px; font-size: 0.8rem; text-align: center;
+            margin-bottom: 10px; display: none;
+        }
+
+        /* --- NEW STYLES FROM TOTAL TAB --- */
+        .step-box {
+            display: flex; align-items: flex-start; margin-bottom: 12px;
+            background: white; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0;
+        }
+        .step-num { 
+            font-size: 1.5rem; margin-right: 12px; background: #e0f2fe; width: 35px; height: 35px;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0;
+        } to { opacity: 1; transform: translate(-50%, 0); } } to { opacity: 1; transform: translate(-50%, 0); } } to { opacity: 1; transform: translate(-50%, 0); } }
+
+        /* --- HARD WORD STYLES --- */
+        .hard-word {
+            color: #2563eb;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .word-tooltip {
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+            white-space: nowrap;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            animation: fadeIn 0.2s ease-out;
+        }
+        
+        .word-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #1e293b transparent transparent transparent;
+        }
+
+        .tooltip-speak-btn {
+            background: #38bdf8;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    </style>
+
+
+</head>
+<body>
+
+    <header>
+        <h1>🌍 Unit 5: One World 🤝</h1>
+    </header>
+
+    <main>
+        <!-- TAB 1: OVERVIEW -->
+        <div id="tab-overview" class="section active">
+            <div id="sound-check">🔊 Bật chuông để nghe tiếng nhé!</div>
+
+            <div class="card" style="text-align: center; background: #fffbeb; border-color: #fcd34d;">
+                <h2 style="color: #b45309; margin-top:0;">❓ Big Question</h2>
+                <p style="font-size: 1.1rem; font-weight: bold; color: #d97706; margin: 10px 0;">"What would you like to learn from that culture?"</p>
+                <p style="color: #78350f; font-size: 0.9rem;">(Bạn muốn học gì từ nền văn hóa đó?)</p>
+            </div>
+
+            <div class="card" style="background: #eff6ff; border-color: #bfdbfe;">
+                <h3 style="color: #1e40af; margin-top: 0;">☀️ Warm Up</h3>
+                <ul style="padding-left: 20px; line-height: 1.6; font-size: 0.95rem;">
+                    <li>"What kind of food from your country is popular around the world?" (Món ăn nào từ đất nước của bạn nổi tiếng trên khắp thế giới?)</li>
+                    <li>"Different nationalities and different cultures make our world an interesting place to live." (Những quốc tịch và nền văn hóa khác nhau làm cho thế giới của chúng ta trở thành một nơi thú vị để sống.)</li>
+                </ul>
+                <hr style="border: 0; border-top: 1px dashed #93c5fd; margin: 10px 0;">
+                <p style="font-weight:bold; color: #1e3a8a;">Key Ideas:</p>
+                <ul style="padding-left: 20px; line-height: 1.6; font-size: 0.95rem;">
+                    <li>Many Nationalities.</li>
+                    <li>Different Cultures.</li>
+                    <li>One World!</li>
+                </ul>
+            </div>
+
+            <div class="card" style="background: #fdf4ff; border-color: #f0abfc;">
+                <h3 style="color: #86198f; margin-top: 0;">🎵 Song: We Are All Citizens of the World</h3>
+                <div style="font-style: italic; color: #701a75; line-height: 1.6; font-size: 0.95rem; text-align:center;">
+                    <p>It is good; it is good;<br>
+                    it is good in our world.<br>
+                    We laugh, we learn,<br>
+                    and we live in harmony.<br>
+                    This world is for you and me.</p>
+                    <hr style="border:0; border-top:1px dashed #e879f9; width:50%; margin:10px auto;">
+                    <p>It is good; it is good;<br>
+                    it is good in our world.<br>
+                    We share, we play,<br>
+                    and we live with peace and love.<br>
+                    I love our world.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="color: #4f46e5; margin-top:0;">🔊 Phonics (Ngữ âm)</h3>
+                
+                <div class="phonics-card">
+                    <span class="phonics-sound">Long o (oa, ow)</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">float, soap</span><span class="phonics-ipa">/oʊ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">blow, snow</span><span class="phonics-ipa">/oʊ/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('float, soap, blow, snow')">🔊 Nghe (Listen)</button>
+                </div>
+
+                <div class="phonics-card">
+                    <span class="phonics-sound">Wh / Vowel Diphthongs (ou, ow)</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">white, wheel</span><span class="phonics-ipa">/w/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">house, outside</span><span class="phonics-ipa">/aʊ/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">crown, brown</span><span class="phonics-ipa">/aʊ/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('white, wheel, house, outside, crown, brown')">🔊 Nghe (Listen)</button>
+                </div>
+
+                <div class="phonics-card">
+                    <span class="phonics-sound">Vowels (ue, ui, ew)</span>
+                    <div class="phonics-list">
+                        <div class="phonics-item"><span class="phonics-word">glue, blue</span><span class="phonics-ipa">/uː/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">fruit, juice</span><span class="phonics-ipa">/uː/</span></div>
+                        <div class="phonics-item"><span class="phonics-word">new, flew</span><span class="phonics-ipa">/uː/</span></div>
+                    </div>
+                    <button class="speak-btn" style="margin-top:10px; width:100%; height:35px; font-size:0.9rem; border-radius:10px;" onclick="speak('glue, blue, fruit, juice, new, flew')">🔊 Nghe (Listen)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: READINGS -->
+        <div id="tab-readings" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('read', 'r1', this)">1. One, Two, Three, Play!</button>
+                <button class="sub-tab-btn" onclick="showSubTab('read', 'r2', this)">2. Yo-Yo Ma</button>
+                <button class="sub-tab-btn" onclick="showSubTab('read', 'r3', this)">3. Life on a Cruise Ship</button>
+            </div>
+
+            <!-- READING 1 -->
+            <div id="r1" class="sub-content active">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Make Inferences</div>
+                    <div class="strategy-desc">Sometimes a story does not tell you everything. Use what you know and story clues to get your own ideas.</div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('I have one head and two hands.')">🔊</button>
+                        <div class="wtk-sentence">1. I have <span class="wtk-word">one</span> head and <span class="wtk-word">two</span> hands.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('This boy wants you to know he is from Pakistan.')">🔊</button>
+                        <div class="wtk-sentence">2. This boy <span class="wtk-word">wants</span> you to know he is <span class="wtk-word">from</span> Pakistan.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('My mom bought me this soccer ball.')">🔊</button>
+                        <div class="wtk-sentence">3. My mom <span class="wtk-word">bought</span> me this <span class="wtk-word">soccer</span> <span class="wtk-word">ball</span>.</div>
+                    </div>
+
+                    <!-- AUDIO PLAYER: WORDS TO KNOW -->
+                    <div style="margin-top:15px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.85rem; color:#64748b; font-weight:bold; margin-bottom:5px;">🎧 Nghe Words to Know (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px;">
+                            <source src="CS_L1_AUD_U05_p066_03.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#0369a1; margin-top:0;">📖 One, Two, Three, Play!</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Blake just bought a football. He wants to play with Cliff and Joan. Blake likes to play in a football game.')">🔊</button>
+                        <p class="para-en">Blake just bought a <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span>. He wants to play with Cliff and Joan. Blake likes to play in a <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> game.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Blake can throw and pass. Joan can run fast. Cliff can kick the football. Blake needs one more kid. Then they can play a game.')">🔊</button>
+                        <p class="para-en">Blake can <span class="hard-word" onclick="showWordInfo(this, 'throw', '/θroʊ/')">throw</span> and pass. Joan can run fast. Cliff can kick the <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span>. Blake needs one more kid. Then they can play a game.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Can Joe play with Blake and Cliff and Joan? Joe is from another land. Joe has not seen a ball like this. Joe says, “This is not the same as in my land.”')">🔊</button>
+                        <p class="para-en">Can Joe play with Blake and Cliff and Joan? Joe is from <span class="hard-word" onclick="showWordInfo(this, 'another', '/əˈnʌð.ɚ/')">another</span> land. Joe has not seen a ball like this. Joe says, “This is not the same as in my land.”</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Joe shows Blake, Cliff, and Joan his ball. Blake, Cliff, and Joan tell Joe that it is a soccer ball. Joe says it is named a football in his land. Joe says he likes to play football in his land.')">🔊</button>
+                        <p class="para-en">Joe shows Blake, Cliff, and Joan his ball. Blake, Cliff, and Joan tell Joe that it is a soccer ball. Joe says it is named a <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> in his land. Joe says he likes to play <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> in his land.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Blake tells Joe that this is named a soccer ball in his land. Blake tells Joe that soccer is fun but football is fun, too. Blake will teach Joe to play football.')">🔊</button>
+                        <p class="para-en">Blake tells Joe that this is named a soccer ball in his land. Blake tells Joe that soccer is fun but <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> is fun, too. Blake will <span class="hard-word" onclick="showWordInfo(this, 'teach', '/tiːtʃ/')">teach</span> Joe to play <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span>.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Blake can pass to Joe. One, two, three, the football goes high. Can Joe get the football from Blake? Blake will teach Joe to catch and pass.')">🔊</button>
+                        <p class="para-en">Blake can pass to Joe. One, two, three, the <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> goes high. Can Joe get the <span class="hard-word" onclick="showWordInfo(this, 'football', '/ˈfʊt.bɑːl/')">football</span> from Blake? Blake will <span class="hard-word" onclick="showWordInfo(this, 'teach', '/tiːtʃ/')">teach</span> Joe to <span class="hard-word" onclick="showWordInfo(this, 'catch', '/kætʃ/')">catch</span> and pass.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Joan shows Joe how to block and run to the goal line. One, two, three, Joe runs to the goal line fast. He likes this game. It is fun.')">🔊</button>
+                        <p class="para-en">Joan shows Joe how to block and run to the <span class="hard-word" onclick="showWordInfo(this, 'goal', '/ɡoʊl/')">goal</span> line. One, two, three, Joe runs to the <span class="hard-word" onclick="showWordInfo(this, 'goal', '/ɡoʊl/')">goal</span> line fast. He likes this game. It is fun.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Cliff wants to play soccer. He wants to kick and run and score. Can Cliff play soccer? Joe can show Cliff how to play. Joe can coach Cliff.')">🔊</button>
+                        <p class="para-en">Cliff wants to play soccer. He wants to kick and run and <span class="hard-word" onclick="showWordInfo(this, 'score', '/skɔːr/')">score</span>. Can Cliff play soccer? Joe can show Cliff how to play. Joe can <span class="hard-word" onclick="showWordInfo(this, 'coach', '/koʊtʃ/')">coach</span> Cliff.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Joe can use his feet to play soccer. Joe is fast on his feet. He can kick the soccer ball and score!')">🔊</button>
+                        <p class="para-en">Joe can use his feet to play soccer. Joe is fast on his feet. He can kick the soccer ball and <span class="hard-word" onclick="showWordInfo(this, 'score', '/skɔːr/')">score</span>!</p>
+                    </div>
+
+                    <!-- AUDIO PLAYER: STORY AUDIO -->
+                    <div style="margin-top:20px; padding-top:15px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.9rem; color:#0369a1; font-weight:bold; margin-bottom:5px;">🎧 Nghe bài đọc (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px; background:#f1f5f9;">
+                            <source src="CS_L1_AUD_U05_p069.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. What game does Blake like to play?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. What else does Blake need to play football?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. Who comes from another country?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. Why is it good to learn to play and be friends with children from other cultures?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READING 2 -->
+            <div id="r2" class="sub-content">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Visualizing</div>
+                    <div class="strategy-desc">Visualizing, or picturing the story in your mind as you read, will help you understand and enjoy the story.</div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('Yo-Yo Ma is one of the best cello players in the world.')">🔊</button>
+                        <div class="wtk-sentence">1. Yo-Yo Ma is one of the <span class="wtk-word">best</span> <span class="wtk-word">cello</span> players in the <span class="wtk-word">world</span>.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('The cello was too big for him.')">🔊</button>
+                        <div class="wtk-sentence">2. The cello was too <span class="wtk-word">big</span> for him.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('He wanted to know how to play the cello.')">🔊</button>
+                        <div class="wtk-sentence">3. He wanted to <span class="wtk-word">know</span> how to <span class="wtk-word">play</span> the cello.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('His family went to live in the United States.')">🔊</button>
+                        <div class="wtk-sentence">4. His family went to <span class="wtk-word">live</span> in the United States.</div>
+                    </div>
+
+                    <!-- AUDIO PLAYER: WORDS TO KNOW -->
+                    <div style="margin-top:15px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.85rem; color:#64748b; font-weight:bold; margin-bottom:5px;">🎧 Nghe Words to Know (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px;">
+                            <source src="CS_L1_AUD_U05_p082_03.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#0369a1; margin-top:0;">📖 Yo-Yo Ma</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Yo-Yo Ma plays music. He plays the cello. He is one of the best cello players in the world.')">🔊</button>
+                        <p class="para-en">Yo-Yo Ma plays <span class="hard-word" onclick="showWordInfo(this, 'music', '/ˈmjuː.zɪk/')">music</span>. He plays the <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>. He is one of the best <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span> players in the world.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Yo-Yo Ma’s mom and dad were from China. When he was born, they were in France. Yo-Yo grew up in France.')">🔊</button>
+                        <p class="para-en">Yo-Yo Ma’s mom and dad were from China. When he was born, they were in <span class="hard-word" onclick="showWordInfo(this, 'France', '/fræns/')">France</span>. Yo-Yo grew up in <span class="hard-word" onclick="showWordInfo(this, 'France', '/fræns/')">France</span>.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Yo-Yo Ma’s mom and dad played music. His sister also played music. Yo-Yo wanted to play music, too. He wanted to know how to play the cello.')">🔊</button>
+                        <p class="para-en">Yo-Yo Ma’s mom and dad played <span class="hard-word" onclick="showWordInfo(this, 'music', '/ˈmjuː.zɪk/')">music</span>. His sister also played <span class="hard-word" onclick="showWordInfo(this, 'music', '/ˈmjuː.zɪk/')">music</span>. Yo-Yo wanted to play <span class="hard-word" onclick="showWordInfo(this, 'music', '/ˈmjuː.zɪk/')">music</span>, too. He wanted to know how to play the <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('The cello is big. But Yo-Yo Ma was a small boy. One day, his dad made a cello for him. It was still too big. Yo-Yo had to sit on big books to play his cello!')">🔊</button>
+                        <p class="para-en">The <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span> is big. But Yo-Yo Ma was a small boy. One day, his dad made a <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span> for him. It was still too big. Yo-Yo had to sit on big books to play his <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>!</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Yo-Yo Ma was very good at the cello, but he still worked hard. He wanted to be better at playing the cello.')">🔊</button>
+                        <p class="para-en">Yo-Yo Ma was very good at the <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>, but he still worked hard. He wanted to be better at playing the <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Yo-Yo Ma’s family went to a new land. They went to live in America. His dad wanted Yo-Yo to learn more about the cello. Many people came to hear Yo-Yo play. He wrote new music, too.')">🔊</button>
+                        <p class="para-en">Yo-Yo Ma’s family went to a new land. They went to live in <span class="hard-word" onclick="showWordInfo(this, 'America', '/əˈmer.ɪ.kə/')">America</span>. His dad wanted Yo-Yo to learn more about the <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span>. Many people came to hear Yo-Yo play. He wrote new <span class="hard-word" onclick="showWordInfo(this, 'music', '/ˈmjuː.zɪk/')">music</span>, too.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Today Yo-Yo Ma is one of the best cello players in the world. He also has two children. He and his family live in America.')">🔊</button>
+                        <p class="para-en">Today Yo-Yo Ma is one of the best <span class="hard-word" onclick="showWordInfo(this, 'cello', '/ˈtʃel.oʊ/')">cello</span> players in the world. He also has two <span class="hard-word" onclick="showWordInfo(this, 'children', '/ˈtʃɪl.drən/')">children</span>. He and his family live in <span class="hard-word" onclick="showWordInfo(this, 'America', '/əˈmer.ɪ.kə/')">America</span>.</p>
+                    </div>
+
+                    <!-- AUDIO PLAYER: STORY AUDIO -->
+                    <div style="margin-top:20px; padding-top:15px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.9rem; color:#0369a1; font-weight:bold; margin-bottom:5px;">🎧 Nghe bài đọc (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px; background:#f1f5f9;">
+                            <source src="CS_L1_AUD_U05_p085.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. Who is Yo-Yo Ma?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. What did Yo-Yo want to do as a boy?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. How did Yo-Yo’s dad help him?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. What two things do you think helped Yo-Yo Ma become successful?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- READING 3 -->
+            <div id="r3" class="sub-content">
+                <div class="strategy-box">
+                    <div class="strategy-title">💡 Strategy: Compare and Contrast</div>
+                    <div class="strategy-desc">Compare things to see how they are the same. Contrast things to see how they are different.</div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#be185d; margin-top:0;">📝 Words to Know</h3>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('This chef worked in a kitchen, where he made food.')">🔊</button>
+                        <div class="wtk-sentence">1. This <span class="wtk-word">chef</span> <span class="wtk-word">worked</span> in a kitchen, <span class="wtk-word">where</span> he made food.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('The chef helped make dinner tonight. He will do it again tomorrow night.')">🔊</button>
+                        <div class="wtk-sentence">2. The chef helped make dinner tonight. He will do it <span class="wtk-word">again</span> tomorrow night.</div>
+                    </div>
+                    <div class="words-to-know-item">
+                        <button class="speak-btn-sm" onclick="speak('The crew likes working on a cruise ship.')">🔊</button>
+                        <div class="wtk-sentence">3. The <span class="wtk-word">crew</span> likes working on a <span class="wtk-word">cruise</span> ship.</div>
+                    </div>
+
+                    <!-- AUDIO PLAYER: WORDS TO KNOW -->
+                    <div style="margin-top:15px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.85rem; color:#64748b; font-weight:bold; margin-bottom:5px;">🎧 Nghe Words to Know (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px;">
+                            <source src="CS_L1_AUD_U05_p096_03.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                   <h3 style="color:#0369a1; margin-top:0;">📖 Life on a Cruise Ship</h3>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Mario is a chef on a cruise ship. A cruise ship is like a big hotel on the water. This ship is going from Spain to Italy. Some cruise ships hold thousands of passengers.')">🔊</button>
+                        <p class="para-en">Mario is a chef on a cruise ship. A cruise ship is like a big hotel on the water. This ship is going from Spain to Italy. Some cruise ships hold <span class="hard-word" onclick="showWordInfo(this, 'thousands', '/ˈθaʊ.zəndz/')">thousands</span> of <span class="hard-word" onclick="showWordInfo(this, 'passengers', '/ˈpæs.ən.dʒɚz/')">passengers</span>.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Lots of people work on this ship. They come from all over the world. A large cruise ship might have 300 crew members just in the kitchen.')">🔊</button>
+                        <p class="para-en">Lots of people work on this ship. They come from all over the world. A large cruise ship might have 300 crew members just in the kitchen.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('The passengers on the ship also come from all over the world. Not everyone likes the same kind of food. So Mario’s staff cooks foods from all over the world. They cook meals for the crew, too.')">🔊</button>
+                        <p class="para-en">The <span class="hard-word" onclick="showWordInfo(this, 'passengers', '/ˈpæs.ən.dʒɚz/')">passengers</span> on the ship also come from all over the world. Not everyone likes the same kind of food. So Mario’s staff cooks foods from all over the world. They cook meals for the crew, too.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Mario works very hard. He plans the menus long before the ship sails. Then he buys the food. Some of the food will be frozen. But some of it will be fresh. Bakers on the ship make fresh breads and desserts.')">🔊</button>
+                        <p class="para-en">Mario works very hard. He plans the <span class="hard-word" onclick="showWordInfo(this, 'menus', '/ˈmen.juːz/')">menus</span> long before the ship sails. Then he buys the food. Some of the food will be <span class="hard-word" onclick="showWordInfo(this, 'frozen', '/ˈfroʊ.zən/')">frozen</span>. But some of it will be fresh. Bakers on the ship make fresh breads and desserts.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Some passengers eat in the main dining room. There are also other places to eat on a cruise ship. You can find a place to eat pizza or pasta. You can find a place to eat barbeque. You can even find a place to eat sushi. And Mario and his crew are in charge of it all!')">🔊</button>
+                        <p class="para-en">Some <span class="hard-word" onclick="showWordInfo(this, 'passengers', '/ˈpæs.ən.dʒɚz/')">passengers</span> eat in the main dining room. There are also other places to eat on a cruise ship. You can find a place to eat pizza or pasta. You can find a place to eat <span class="hard-word" onclick="showWordInfo(this, 'barbeque', '/ˈbɑːr.bə.kjuː/')">barbeque</span>. You can even find a place to eat sushi. And Mario and his crew are in charge of it all!</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('Cruise ships make many stops along the way. At each stop, Mario buys fresh food from the people who live there. He might buy cheese from Italy. He might buy fruit from Hawaii. What he buys depends on where the ship is sailing.')">🔊</button>
+                        <p class="para-en">Cruise ships make many stops along the way. At each stop, Mario buys fresh food from the people who live there. He might buy cheese from Italy. He might buy fruit from <span class="hard-word" onclick="showWordInfo(this, 'Hawaii', '/həˈwaɪ.iː/')">Hawaii</span>. What he buys depends on where the ship is sailing.</p>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <button class="speak-btn" onclick="speak('When the cruise is over, the passengers return home. Mario and his crew get some rest. They have worked very hard. But when it’s time for the next cruise, they’ll do it all over again!')">🔊</button>
+                        <p class="para-en">When the cruise is over, the <span class="hard-word" onclick="showWordInfo(this, 'passengers', '/ˈpæs.ən.dʒɚz/')">passengers</span> return home. Mario and his crew get some rest. They have worked very hard. But when it’s time for the next cruise, they’ll do it all over again!</p>
+                    </div>
+
+                    <!-- AUDIO PLAYER: STORY AUDIO -->
+                    <div style="margin-top:20px; padding-top:15px; border-top:1px dashed #cbd5e1;">
+                        <p style="font-size:0.9rem; color:#0369a1; font-weight:bold; margin-bottom:5px;">🎧 Nghe bài đọc (Audio Gốc):</p>
+                        <audio controls style="width: 100%; border-radius: 30px; background:#f1f5f9;">
+                            <source src="CS_L1_AUD_U05_p099.mp3" type="audio/mpeg">
+                            Trình duyệt của bạn không hỗ trợ phát âm thanh.
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="color:#15803d; margin-top:0;">🤔 Think It Over</h3>
+                    <div class="think-question">
+                        <div class="think-q-text">1. What is this story about?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">2. What is a cruise chef’s job?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">3. Who helps a cruise chef do his or her job?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                    <div class="think-question">
+                        <div class="think-q-text">4. How is a cruise chef’s job like a chef’s job in a restaurant on land? How is it different?</div>
+                        <textarea class="think-answer-area"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: VOCABULARY -->
+        <div id="tab-vocab" class="section">
+            <div style="text-align: center; margin-bottom: 15px; background: white; padding: 10px; border-radius: 15px; border: 2px dashed #bbf7d0;">
+                <span style="font-size: 1.5rem;">👆</span> Chạm thẻ để lật - Bấm loa để nghe
+            </div>
+            <div class="vocab-grid" id="vocab-container"></div>
+        </div>
+
+        <!-- TAB 4: GRAMMAR & WRITING -->
+        <div id="tab-grammar" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('gram', 'g1', this)">1. Nouns</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g2', this)">2. Be: Was/Were</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'g3', this)">3. Simple Past</button>
+                <button class="sub-tab-btn" onclick="showSubTab('gram', 'gw', this)">4. Write</button>
+            </div>
+
+            <!-- G1 -->
+            <div id="g1" class="sub-content active">
+                <div class="grammar-box">
+                    <div class="grammar-rule">Proper and Common Nouns</div>
+                    <div style="font-style: italic; color: #0c4a6e; margin-bottom: 15px;">A proper noun names a specific person or place (Capital letter). Common nouns are not actual or specific names.</div>
+                    
+                    <h4>Practice:</h4>
+                    <div class="practice-item">
+                        1. girl (Common) / Rosie (<input type="text" class="practice-input" style="width:100px;" placeholder="Proper">)
+                    </div>
+                    <div class="practice-item">
+                        2. city (Common) / Singapore (<input type="text" class="practice-input" style="width:100px;" placeholder="Proper">)
+                    </div>
+                </div>
+            </div>
+
+            <!-- G2 -->
+            <div id="g2" class="sub-content">
+                <div class="grammar-box">
+                    <div class="grammar-rule">Simple Past of Be: Was and Were</div>
+                    <div style="font-style: italic; color: #0c4a6e; margin-bottom: 15px;">Use <b>was</b> with I, he, she, it. Use <b>were</b> with you, we, they.</div>
+                    
+                    <h4>Practice: Use was or were to complete the sentences.</h4>
+                    <div class="practice-item">1. My cat <input type="text" class="practice-input" style="width:80px;"> at the vet yesterday.</div>
+                    <div class="practice-item">2. We <input type="text" class="practice-input" style="width:80px;"> worried.</div>
+                </div>
+            </div>
+
+            <!-- G3 -->
+            <div id="g3" class="sub-content">
+                <div class="grammar-box">
+                    <div class="grammar-rule">The Simple Past</div>
+                    <div style="font-style: italic; color: #0c4a6e; margin-bottom: 15px;">Add -ed for regular verbs. Irregular verbs have different forms (eat -> ate). Use <b>did not</b> for negative.</div>
+                    
+                    <h4>Practice:</h4>
+                    <div class="practice-item">
+                        1. eat -> <input type="text" class="practice-input" style="width:80px;">
+                    </div>
+                    <div class="practice-item">
+                        2. go -> <input type="text" class="practice-input" style="width:80px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Writing -->
+            <div id="gw" class="sub-content">
+                <div class="card">
+                    <h3 style="color:#d946ef; margin-top:0;">✍️ Writing Workshop</h3>
+                    <p style="font-weight:bold;">Write a Narrative</p>
+                    <p style="font-size:0.9rem; color:#666;">A narrative is a story. Most narratives use verbs in the past tense.</p>
+                    <textarea style="width:100%; height:120px; padding:10px; border-radius:10px; border:2px solid #f9a8d4;" placeholder="Last year, we..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: PUT IT TOGETHER -->
+        <div id="tab-together" class="section">
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" onclick="showSubTab('tog', 't1', this)">1. Speak</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't2', this)">2. Write</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't3', this)">3. Projects</button>
+                <button class="sub-tab-btn" onclick="showSubTab('tog', 't4', this)">4. Fluency</button>
+            </div>
+
+            <!-- T1: SPEAKING -->
+            <div id="t1" class="sub-content active">
+                <div class="card" style="background:#ecfdf5; border-color:#6ee7b7;">
+                    <div class="card-title" style="color:#047857; font-weight:bold; margin-bottom:10px;">🗣️ A Skit: Tell a story about a problem you solved.</div>
+                    <p style="font-size:0.9rem; margin-bottom:10px;">Goal: Act out a skit solving a problem.</p>
+                    
+                    <div style="background:white; padding:15px; border-radius:15px; margin-bottom:15px;">
+                        <h4 style="margin-top:0; color:#059669;">Useful Language (Mẫu câu):</h4>
+                        <ul style="font-size:0.95rem; color:#4b5563; line-height:1.6;">
+                            <li>"Are you ok?"</li>
+                            <li>"What's the problem?"</li>
+                            <li>"Can I help you? / I can help you."</li>
+                            <li>"Let's..."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T2: WRITING -->
+            <div id="t2" class="sub-content">
+                <div class="card" style="background:#fff7ed; border-color:#fdba74;">
+                    <div class="card-title" style="color:#c2410c; font-weight:bold; margin-bottom:10px;">✍️ Writing Workshop</div>
+                    <p style="font-weight:bold; color:#ea580c;">Write a Narrative</p>
+                    <p style="font-size:0.9rem;">(Kể một câu chuyện theo trình tự)</p>
+
+                    <div style="background:white; padding:10px; border-radius:10px; margin-bottom:15px; border:1px solid #fed7aa;">
+                        <ol style="font-size:0.9rem; padding-left:20px; margin:0;">
+                            <li><b>Prewrite:</b> Think of a funny story. Draw a story map.</li>
+                            <li><b>Draft:</b> Write a narrative using past tense verbs.</li>
+                            <li><b>Revise:</b> Did all sentences help tell the story?</li>
+                            <li><b>Edit:</b> Check subjects and verbs.</li>
+                            <li><b>Publish:</b> Share it.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T3: PROJECTS -->
+            <div id="t3" class="sub-content">
+                <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+                    <div class="card-title" style="color:#1d4ed8; font-weight:bold; margin-bottom:10px;">🎨 Projects (Dự án)</div>
+                    
+                    <div style="margin-bottom:15px; background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Written (Viết)</div>
+                        <div style="font-size:0.9rem;">Write about your country. Why is it a good place to live?</div>
+                    </div>
+
+                    <div style="margin-bottom:15px; background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Visual/Active (Hoạt động)</div>
+                        <div style="font-size:0.9rem;">Have you visited a new city or country? Tell classmates. Use gestures.</div>
+                    </div>
+
+                    <div style="background:white; padding:10px; border-radius:10px;">
+                        <div style="font-weight:bold; color:#1e40af;">Oral (Nói)</div>
+                        <div style="font-size:0.9rem;">Say "hello" in another language with gestures.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- T4: FLUENCY -->
+            <div id="t4" class="sub-content">
+                <div class="card" style="border-color:#e5e7eb;">
+                    <div class="card-title" style="color:#374151; font-weight:bold; margin-bottom:10px;">📖 Fluency (Lưu loát)</div>
+                    <p style="margin-bottom:15px; font-size:0.9rem;">Practice reading aloud:</p>
+
+                    <div style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #f3f4f6;">
+                        <button class="speak-btn-sm" onclick="speak('One, Two, Three, Play! is a story about football and soccer. Cliff wants to play soccer. He wants to kick and run and score.')">🔊</button>
+                        <span style="font-size:1rem;">1. One, Two, Three, Play! is a story about football and soccer. Cliff wants to play soccer. He wants to kick and run and score.</span>
+                    </div>
+
+                    <div style="margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #f3f4f6;">
+                        <button class="speak-btn-sm" onclick="speak('Joe can show Cliff how to play. Joe is fast on his feet. He is good!')">🔊</button>
+                        <span style="font-size:1rem;">2. Joe can show Cliff how to play. Joe is fast on his feet. He is good!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="switchTab('overview', this)"><span class="nav-icon">🏠</span>Home</div>
+        <div class="nav-item" onclick="switchTab('readings', this)"><span class="nav-icon">📖</span>Read</div>
+        <div class="nav-item" onclick="switchTab('vocab', this)"><span class="nav-icon">🔤</span>Vocab</div>
+        <div class="nav-item" onclick="switchTab('grammar', this)"><span class="nav-icon">✍️</span>Grammar</div>
+        <div class="nav-item" onclick="switchTab('together', this)"><span class="nav-icon">🧩</span>Total</div>
+    </nav>
+
+    <script>
+        // --- GIỌNG ĐỌC MỸ ---
+        let voices = [];
+        const loadVoices = () => { voices = window.speechSynthesis.getVoices(); };
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            if (voices.length === 0) loadVoices();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'en-US';
+            msg.rate = 0.8;
+            const usVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) || voices.find(v => v.lang === 'en-US');
+            if (usVoice) msg.voice = usVoice;
+            window.speechSynthesis.speak(msg);
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        function showSubTab(group, id, el) {
+            const parent = el.parentElement.parentElement;
+            parent.querySelectorAll('.sub-content').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.parentElement.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // --- VOCAB FLASHCARDS ---
+        const vocab = [
+            { w: "one", m: "một", ipa: "/wʌn/", icon: "1️⃣" },
+            { w: "two", m: "hai", ipa: "/tuː/", icon: "2️⃣" },
+            { w: "wants", m: "muốn", ipa: "/wɑːnts/", icon: "🙏" },
+            { w: "from", m: "từ", ipa: "/frʌm/", icon: "📍" },
+            { w: "bought", m: "đã mua", ipa: "/bɔːt/", icon: "🛍️" },
+            { w: "soccer", m: "bóng đá", ipa: "/ˈsɑː.kɚ/", icon: "⚽" },
+            { w: "ball", m: "quả bóng", ipa: "/bɑːl/", icon: "🏀" },
+            
+            // Reading 2
+            { w: "best", m: "tốt nhất", ipa: "/best/", icon: "🥇" },
+            { w: "know", m: "biết", ipa: "/noʊ/", icon: "🧠" },
+            { w: "live", m: "sống", ipa: "/lɪv/", icon: "🏠" },
+            { w: "big", m: "to lớn", ipa: "/bɪɡ/", icon: "🐘" },
+            { w: "cello", m: "đàn cello", ipa: "/ˈtʃel.oʊ/", icon: "🎻" },
+            { w: "world", m: "thế giới", ipa: "/wɝːld/", icon: "🌍" },
+            { w: "play", m: "chơi", ipa: "/pleɪ/", icon: "▶️" },
+
+            // Reading 3
+            { w: "chef", m: "đầu bếp", ipa: "/ʃef/", icon: "👨‍🍳" },
+            { w: "cruise", m: "du thuyền", ipa: "/kruːz/", icon: "🚢" },
+            { w: "crew", m: "phi hành/thủy thủ đoàn", ipa: "/kruː/", icon: "🧑‍✈️" },
+            { w: "where", m: "ở đâu", ipa: "/wer/", icon: "🗺️" },
+            { w: "worked", m: "đã làm việc", ipa: "/wɝːkt/", icon: "💼" },
+            { w: "again", m: "lại nữa", ipa: "/əˈɡen/", icon: "🔄" },
+            // Difficult Words from Readings
+            { w: "throw", m: "ném", ipa: "/θroʊ/", icon: "⚾" },
+            { w: "another", m: "khác", ipa: "/əˈnʌð.ɚ/", icon: "🔄" },
+            { w: "teach", m: "dạy", ipa: "/tiːtʃ/", icon: "👨‍🏫" },
+            { w: "catch", m: "bắt", ipa: "/kætʃ/", icon: "🧤" },
+            { w: "goal", m: "bàn thắng", ipa: "/ɡoʊl/", icon: "🥅" },
+            { w: "score", m: "ghi bàn", ipa: "/skɔːr/", icon: "💯" },
+            { w: "coach", m: "huấn luyện", ipa: "/koʊtʃ/", icon: "📋" },
+            { w: "music", m: "âm nhạc", ipa: "/ˈmjuː.zɪk/", icon: "🎵" },
+            { w: "France", m: "nước Pháp", ipa: "/fræns/", icon: "🇫🇷" },
+            { w: "America", m: "nước Mỹ", ipa: "/əˈmer.ɪ.kə/", icon: "🇺🇸" },
+            { w: "children", m: "trẻ em", ipa: "/ˈtʃɪl.drən/", icon: "👧" },
+            { w: "passengers", m: "hành khách", ipa: "/ˈpæs.ən.dʒɚz/", icon: "💺" },
+            { w: "thousands", m: "hàng ngàn", ipa: "/ˈθaʊ.zəndz/", icon: "🔢" },
+            { w: "menus", m: "thực đơn", ipa: "/ˈmen.juːz/", icon: "📜" },
+            { w: "frozen", m: "đông lạnh", ipa: "/ˈfroʊ.zən/", icon: "🧊" },
+            { w: "barbeque", m: "thịt nướng", ipa: "/ˈbɑːr.bə.kjuː/", icon: "🥩" },
+            { w: "Hawaii", m: "Hawaii", ipa: "/həˈwaɪ.iː/", icon: "🌺" },
+            { w: "football", m: "bóng bầu dục", ipa: "/ˈfʊt.bɑːl/", icon: "🏈" }
+        ];
+
+        window.onload = () => {
+            document.getElementById('sound-check').style.display = 'block';
+            const vContainer = document.getElementById('vocab-container');
+            if (vContainer) {
+                vocab.forEach(v => {
+                    vContainer.innerHTML += `
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front">
+                                <span class="word-img">${v.icon}</span>
+                                <h3 class="word-text">${v.w}</h3>
+                                <div class="ipa-badge">${v.ipa}</div>
+                                <button class="card-speak-btn" onclick="event.stopPropagation(); speak('${v.w}')">🔊</button>
+                            </div>
+                            <div class="flip-back">
+                                <h3 style="font-size:1.4rem; color:#14532d;">${v.m}</h3>
+                                <button class="card-speak-btn" style="background:white;" onclick="event.stopPropagation(); speak('${v.w}')">🔊</button>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            }
+        };
+
+        // --- AUDIO ERROR HANDLER ---
+        const audioElements = document.querySelectorAll('audio');
+        audioElements.forEach(audio => {
+            audio.onerror = function() {
+                const errorMsg = document.createElement('div');
+                errorMsg.style.color = '#dc2626';
+                errorMsg.style.fontSize = '0.85rem';
+                errorMsg.style.marginTop = '5px';
+                errorMsg.style.padding = '10px';
+                errorMsg.style.background = '#fee2e2';
+                errorMsg.style.borderRadius = '8px';
+                errorMsg.style.border = '1px solid #fca5a5';
+                errorMsg.innerHTML = `⚠️ <strong>Không tìm thấy file audio!</strong><br>
+                                     Hãy chắc chắn bạn đã tải file <code>CS_L1_AUD_U05_p066_03.mp3</code>, <code>CS_L1_AUD_U05_p069.mp3</code>, <code>CS_L1_AUD_U05_p082_03.mp3</code>, <code>CS_L1_AUD_U05_p085.mp3</code>, <code>CS_L1_AUD_U05_p096_03.mp3</code> và <code>CS_L1_AUD_U05_p099.mp3</code> về và đặt nó vào <strong>cùng thư mục</strong> với file này (.html) trên máy tính của bạn.`;
+                this.parentNode.appendChild(errorMsg);
+                this.style.display = 'none'; // Hide the broken player
+            };
+        });
+
+        // --- HARD WORD TOOLTIP ---
+        function showWordInfo(element, word, ipa) {
+            document.querySelectorAll('.word-tooltip').forEach(t => t.remove());
+            const tooltip = document.createElement('div');
+            tooltip.className = 'word-tooltip';
+            tooltip.innerHTML = `
+                <span style="font-family:monospace; color:#cbd5e1">${ipa}</span>
+                <button class="tooltip-speak-btn" onclick="event.stopPropagation(); speak('${word.replace(/'/g, "\\'")}')">🔊</button>
+            `;
+            element.appendChild(tooltip);
+            setTimeout(() => { if (tooltip.parentNode) tooltip.remove(); }, 4000);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.hard-word') && !e.target.closest('.word-tooltip')) {
+                document.querySelectorAll('.word-tooltip').forEach(t => t.remove());
+            }
+        });
+    </script>
+
+
+</body>
+</html>
